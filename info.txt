@@ -1,0 +1,164 @@
+# Nutrition and Exercise Recommendation System - Project Information
+
+## Overview
+This is a full-stack personalized nutrition and exercise recommendation system for health management, tailored to users with specific health conditions and goals.
+
+## Project Structure
+```
+d:\DeepLearningRecommendationSystem\
+├── backend/
+│   ├── app.py                      # Flask REST API backend
+│   ├── database.py                 # SQLite database setup
+│   ├── models.py                   # User, Weight, Goal, Exercise models
+│   ├── meal_plan_service.py        # Daily calorie and 7-day meal plan generation
+│   ├── dashboard_service.py        # Dashboard data aggregation
+│   ├── exercise_recommender.py     # Exercise recommendation engine
+│   └── feedback.py                 # Reinforcement learning feedback handler
+├── frontend/
+│   ├── src/
+│   │   ├── api/client.js           # Axios-based API client
+│   │   ├── components/             # UI components
+│   │   ├── pages/                  # Dashboard, Meal Plan, Exercise, etc.
+│   │   └── context/UserContext.jsx # React state management
+│   └── .env                        # Environment variables
+├── recommendation/
+│   ├── recommendation.py           # Hybrid recommendation system
+│   ├── nutrition_recommender.py    # Rule-based nutrition recommender
+│   ├── severity_classifier.py      # Disease severity classification
+│   ├── optimizer.py                # Simulated Annealing meal plan optimizer
+│   └── rl_model.py                 # Q-Learning reinforcement learning model
+├── ncf_models/
+│   ├── model.py                    # Neural Collaborative Filtering (NCF) model
+│   ├── predict.py                  # NCF prediction logic
+│   └── ncf_model.keras             # Trained NCF model
+└── datasets/                       # Indian Food Nutrition dataset
+```
+
+## Technologies Used
+
+### Backend
+- **Framework**: Flask
+- **Database**: SQLite
+- **CORS**: flask-cors
+- **ML Libraries**:
+  - Pandas (data handling)
+  - NumPy (numerical operations)
+  - Scikit-learn (preprocessing, metrics, cosine similarity)
+  - TensorFlow/Keras (Neural Collaborative Filtering)
+
+### Frontend
+- **Framework**: React 19
+- **Build Tool**: Vite
+- **HTTP Client**: Axios
+- **Styling**: Tailwind CSS
+- **Icons**: Lucide React
+- **State Management**: React Context API
+
+## Recommendation Methods Used
+
+### 1. Hybrid Recommendation System
+Combines three recommendation approaches with weighted fusion:
+- **Rule-Based (Weight: 0.5)**:
+  - Disease and severity-specific nutrient scoring
+  - For Diabetes, Obesity, Kidney Disease, Hypertension, Heart Disease
+  - Calculates nutrition score:
+    Nutrition Score = Protein + Fiber + Vitamins + Minerals - Sugar - Fat - Sodium
+- **Content-Based (Weight: 0.3)**:
+  - Cosine similarity on nutrition features
+  - Recommends foods similar to user preferences
+- **Collaborative Filtering (Weight: 0.2)**:
+  - Neural Collaborative Filtering (NCF)
+  - Learns user-item embeddings for personalized recommendations
+
+### 2. Reinforcement Learning (Q-Learning)
+Adapts recommendations based on user feedback (accept/reject):
+- Uses Q-table to learn optimal recommendations over time
+- Updates state based on feedback received
+
+### 3. Meal Plan Optimization (Simulated Annealing)
+Optimizes 7-day meal plans to:
+- Maximize nutrition and preference scores
+- Minimize calories, sugar, sodium, and cost
+- Uses neighbor generation and cooling schedule for optimal results
+
+### 4. Severity Classification
+Classifies disease severity based on medical markers:
+- Diabetes: HbA1c
+- Hypertension: Systolic/Diastolic BP
+- Kidney Disease: eGFR
+- Heart Disease: Risk Score
+- Obesity: BMI
+
+## Key Features
+
+### User Profile Management
+- Registration and onboarding
+- Health profile with name, age, gender, height, weight
+- Disease/health condition selection
+- Health goal (weight loss, gain, muscle, etc.)
+- Activity level and food preferences
+
+### Dashboard
+- BMI and weight tracking
+- Health goal progress
+- Daily calorie requirement
+- Quick health tips
+- Daily progress tracker
+
+### Nutrition Recommendations
+- Personalized 7-day meal plans (breakfast, lunch, dinner, snacks)
+- Calorie and nutrient breakdown per meal
+- Food images and tags
+- Meal completion tracking
+
+### Exercise Recommendations
+- Weekly exercise plan
+- Duration and intensity per day
+- Exercise completion tracking
+- Disease-specific precautions
+
+### Weight Tracking
+- History of weight entries
+- BMI calculation
+- Progress visualization
+
+### Health Goals
+- Set and track health goals
+- Target and current values
+- Progress percentage
+
+## How to Run
+
+### Backend
+```bash
+cd d:\DeepLearningRecommendationSystem\backend
+..\venv\Scripts\python.exe app.py
+# Runs on http://localhost:5000
+```
+
+### Frontend
+```bash
+cd d:\DeepLearningRecommendationSystem\frontend
+npm run dev
+# Runs on http://localhost:5173 or http://localhost:5174
+```
+
+## References and Related Work
+| Year | Paper Title | Main Method Used |
+|------|-------------|-----------------|
+| 2023 | A Food Recommender System in Academic Environments Based on Machine Learning Models | Hybrid Recommender, Decision Tree, k-NN, AdaBoost, Bagging |
+| 2022 | MenuAI: Restaurant Food Recommendation System via a Transformer-based Deep Learning Model | Transformer, OCR, Learning-to-Rank |
+| 2021 | Systematic Review of Nutritional Recommendation Systems | Review of collaborative, content-based, ontology, and hybrid recommendation methods |
+| 2020 | Patient Diet Recommendation System Using K-Clique and Deep Learning Classifiers | K-Clique Algorithm + Deep Learning |
+| 2020 | Understanding User Taste Preferences for Food Recommendation | Content-Based Filtering + User Preference Analysis |
+| 2020 | Realizing an Efficient IoMT-Assisted Patient Diet Recommendation System Through Machine Learning Model | IoMT + Machine Learning |
+| 2021 | Using Natural Language Processing and Artificial Intelligence to Explore the Nutrition and Sustainability of Recipes and Food | Natural Language Processing (NLP), AI |
+| 2020 | Consumption Variety in Food Recommendation | User Behaviour Analysis, Recommendation Models |
+| 2020 | What-To-Taste: A Food Recommendation System | Content-Based Recommendation |
+| 2021 | Systematic Review of Nutritional Recommendation Systems | Comparative study of recommendation algorithms |
+
+## Notes
+- For production, use a proper database like MySQL/PostgreSQL
+- Update the secret key in app.py
+- Add proper authentication and authorization
+- Use HTTPS in production

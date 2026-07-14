@@ -1,0 +1,46 @@
+<!-- Shared Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark mb-4" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%); border-radius: 15px; backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/" style="font-size: 1.5rem;">
+            <i class="bi bi-heart-pulse me-2"></i>Health System
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/" style="padding: 10px 20px; border-radius: 8px; transition: all 0.3s ease;">
+                        <i class="bi bi-house me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/exercise-recommendations" style="padding: 10px 20px; border-radius: 8px; transition: all 0.3s ease;">
+                        <i class="bi bi-activity me-1"></i>Exercises
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/register" style="padding: 10px 20px; border-radius: 8px; transition: all 0.3s ease;">
+                        <i class="bi bi-person-plus me-1"></i>Profile
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin" style="padding: 10px 20px; border-radius: 8px; transition: all 0.3s ease;">
+                        <i class="bi bi-speedometer2 me-1"></i>Admin
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+    .nav-link:hover {
+        background: rgba(255, 255, 255, 0.2) !important;
+        transform: translateY(-2px);
+    }
+    .nav-link.active {
+        background: rgba(255, 255, 255, 0.3) !important;
+        font-weight: 600;
+    }
+</style>

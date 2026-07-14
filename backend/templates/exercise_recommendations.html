@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercise Recommendations - Health System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-bg: #1a1a2e;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-title {
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Form Section */
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-primary-custom {
+            background: var(--primary-gradient);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+
+        .btn-primary-custom:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Exercise Cards */
+        .exercise-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exercise-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--success-gradient);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .exercise-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .exercise-card.animate-in {
+            animation: slideInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .exercise-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .exercise-icon {
+            font-size: 1.8rem;
+            color: #667eea;
+        }
+
+        .exercise-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .exercise-detail i {
+            color: #764ba2;
+            font-size: 1.1rem;
+        }
+
+        .precautions-box {
+            background: linear-gradient(135deg, rgba(250, 112, 154, 0.1) 0%, rgba(254, 225, 64, 0.1) 100%);
+            border-left: 4px solid #fa709a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .precautions-title {
+            font-weight: 600;
+            color: #fa709a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .precautions-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 10px 20px !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner.show {
+            display: block;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        /* Calories Badge */
+        .calories-badge {
+            background: var(--success-gradient);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* Severity Badge */
+        .severity-badge {
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: capitalize;
+        }
+
+        .severity-mild {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .severity-moderate {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .severity-severe {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation -->
+        {% include 'navbar.html' %}
+
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="text-center">
+                <h1 class="header-title">
+                    <i class="bi bi-activity"></i> Exercise Recommendations
+                </h1>
+                <p class="header-subtitle">Personalized exercise plans based on your health condition and severity level</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap mt-3">
+                    <a href="/" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-egg-fried me-1"></i> Food Recommendations
+                    </a>
+                    <a href="/register" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-person-circle me-1"></i> Update Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Disease Condition</label>
+                        <select class="form-select" id="diseaseSelect">
+                            <option value="diabetes">Diabetes</option>
+                            <option value="hypertension">Hypertension</option>
+                            <option value="obesity">Obesity</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Severity Level</label>
+                        <select class="form-select" id="severitySelect">
+                            <option value="mild">Mild</option>
+                            <option value="moderate">Moderate</option>
+                            <option value="severe">Severe</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button class="btn btn-primary-custom w-100" onclick="getExerciseRecommendations()">
+                        <i class="bi bi-lightning me-2"></i>Get Recommendations
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Finding the best exercises for you...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" style="display: none;">
+            <div class="header-section">
+                <h3 class="mb-3">
+                    <i class="bi bi-list-check"></i> Recommended Exercises
+                    <span class="severity-badge severity-mild ms-2" id="severityBadge">Mild</span>
+                </h3>
+                <p class="text-muted" id="diseaseInfo">Diabetes - Mild Severity</p>
+            </div>
+
+            <div id="exerciseCards">
+                <!-- Exercise cards will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <i class="bi bi-clipboard2-pulse"></i>
+            <h3>No Recommendations Yet</h3>
+            <p>Select your disease condition and severity level to get personalized exercise recommendations.</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function getExerciseRecommendations() {
+            const disease = document.getElementById('diseaseSelect').value;
+            const severity = document.getElementById('severitySelect').value;
+            
+            // Show loading spinner
+            document.getElementById('loadingSpinner').classList.add('show');
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            
+            // Make API request
+            fetch('/api/exercise-recommend', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    disease: disease,
+                    severity: severity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading spinner
+                document.getElementById('loadingSpinner').classList.remove('show');
+                
+                if (data.success && data.recommendations.length > 0) {
+                    displayExerciseRecommendations(data);
+                } else {
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('loadingSpinner').classList.remove('show');
+                document.getElementById('emptyState').style.display = 'block';
+            });
+        }
+        
+        function displayExerciseRecommendations(data) {
+            const exerciseCards = document.getElementById('exerciseCards');
+            exerciseCards.innerHTML = '';
+            
+            // Update header
+            document.getElementById('diseaseInfo').textContent = 
+                `${data.disease.charAt(0).toUpperCase() + data.disease.slice(1)} - ${data.severity.charAt(0).toUpperCase() + data.severity.slice(1)} Severity`;
+            
+            // Update severity badge
+            const severityBadge = document.getElementById('severityBadge');
+            severityBadge.textContent = data.severity.charAt(0).toUpperCase() + data.severity.slice(1);
+            severityBadge.className = `severity-badge severity-${data.severity} ms-2`;
+            
+            // Create exercise cards
+            data.recommendations.forEach((exercise, index) => {
+                const card = document.createElement('div');
+                card.className = 'exercise-card animate-in';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                card.innerHTML = `
+                    <div class="exercise-name">
+                        <i class="bi bi-person-walking exercise-icon"></i>
+                        ${exercise.exercise_name}
+                    </div>
+                    
+                    <div class="exercise-detail">
+                        <i class="bi bi-clock"></i>
+                        <strong>Duration:</strong> ${exercise.duration}
+                    </div>
+                    
+                    <div class="exercise-detail">
+                        <i class="bi bi-calendar-week"></i>
+                        <strong>Frequency:</strong> ${exercise.frequency}
+                    </div>
+                    
+                    <div class="calories-badge">
+                        <i class="bi bi-fire"></i> ${exercise.calories_burned_per_session} calories/session
+                    </div>
+                    
+                    <div class="precautions-box">
+                        <div class="precautions-title">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Precautions
+                        </div>
+                        <div class="precautions-text">
+                            ${exercise.precautions}
+                        </div>
+                    </div>
+                `;
+                
+                exerciseCards.appendChild(card);
+            });
+            
+            // Show results section
+            document.getElementById('resultsSection').style.display = 'block';
+        }
+        
+        // Auto-load recommendations on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            getExerciseRecommendations();
+        });
+    </script>
+
+    <!-- Footer -->
+    {% include 'footer.html' %}
+</body>
+</html>

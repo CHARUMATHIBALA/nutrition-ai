@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - Nutrition Recommendation System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .header-title {
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .profile-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .bmi-card {
+            background: var(--success-gradient);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .bmi-value {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .bmi-category {
+            font-size: 1.5rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .health-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 5px;
+        }
+
+        .badge-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .badge-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: white;
+        }
+
+        .badge-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #6610f2 100%);
+            color: white;
+        }
+
+        .btn-primary-custom {
+            background: var(--primary-gradient);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+
+        .btn-secondary-custom {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-custom:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+
+            .profile-section {
+                padding: 25px;
+            }
+
+            .info-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .btn-primary-custom {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation -->
+        {% include 'navbar.html' %}
+
+        <!-- Header Section -->
+        <div class="header-section">
+            <h1 class="header-title">
+                <i class="bi bi-person-circle"></i> Your Profile
+            </h1>
+            <p class="text-muted">Personalized nutrition recommendations based on your profile</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap mt-3">
+                <a href="/" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-egg-fried me-1"></i> Food Recommendations
+                </a>
+                <a href="/exercise-recommendations" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-activity me-1"></i> Exercise Plans
+                </a>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div class="profile-section">
+            <!-- BMI Card -->
+            <div class="bmi-card">
+                <div class="bmi-value">{{ user.bmi }}</div>
+                <div class="bmi-category">{{ user.bmi_category }}</div>
+                <div class="mt-3">
+                    <small>Body Mass Index</small>
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="section-title">
+                <i class="bi bi-person-fill"></i> Personal Information
+            </div>
+            
+            <div class="profile-card">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-person"></i> Name
+                    </div>
+                    <div class="info-value">{{ user.name }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-calendar"></i> Age
+                    </div>
+                    <div class="info-value">{{ user.age }} years</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-gender-ambiguous"></i> Gender
+                    </div>
+                    <div class="info-value">{{ user.gender }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-geo-alt"></i> Region
+                    </div>
+                    <div class="info-value">{{ user.region or 'Not specified' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-envelope"></i> Email
+                    </div>
+                    <div class="info-value">{{ user.email or 'Not specified' }}</div>
+                </div>
+            </div>
+
+            <!-- Physical Measurements -->
+            <div class="section-title">
+                <i class="bi bi-rulers"></i> Physical Measurements
+            </div>
+            
+            <div class="profile-card">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-arrow-up-circle"></i> Height
+                    </div>
+                    <div class="info-value">{{ user.height }} cm</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-arrow-down-circle"></i> Weight
+                    </div>
+                    <div class="info-value">{{ user.weight }} kg</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-calculator"></i> BMI
+                    </div>
+                    <div class="info-value">{{ user.bmi }} ({{ user.bmi_category }})</div>
+                </div>
+            </div>
+
+            <!-- Dietary Preferences -->
+            <div class="section-title">
+                <i class="bi bi-egg-fried"></i> Dietary Preferences
+            </div>
+            
+            <div class="profile-card">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-egg-fried"></i> Food Preference
+                    </div>
+                    <div class="info-value">{{ user.food_preference or 'Not specified' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-activity"></i> Activity Level
+                    </div>
+                    <div class="info-value">{{ user.activity_level or 'Not specified' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-clock"></i> Meal Timing
+                    </div>
+                    <div class="info-value">{{ user.meal_timing or 'Not specified' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-exclamation-triangle"></i> Allergies
+                    </div>
+                    <div class="info-value">{{ user.allergies or 'None' }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-currency-dollar"></i> Budget
+                    </div>
+                    <div class="info-value">{{ user.budget or 'Not specified' }}</div>
+                </div>
+            </div>
+
+            <!-- Health Summary -->
+            <div class="section-title">
+                <i class="bi bi-heart-pulse"></i> Health Summary
+            </div>
+            
+            <div class="profile-card">
+                <div class="mb-3">
+                    <strong>Age Group:</strong> {{ health_summary.age_group }}
+                </div>
+                <div class="mb-3">
+                    <strong>Activity Level:</strong> {{ health_summary.activity_level or 'Not specified' }}
+                </div>
+                <div>
+                    <strong>Dietary Restrictions:</strong>
+                    <div class="mt-2">
+                        {% for restriction in health_summary.dietary_restrictions %}
+                            <span class="health-badge badge-info">{{ restriction }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 justify-content-center mt-5 flex-wrap">
+                <a href="/" class="btn btn-primary-custom">
+                    <i class="bi bi-house me-2"></i> Go to Recommendations
+                </a>
+                <a href="/edit_profile" class="btn btn-secondary-custom">
+                    <i class="bi bi-pencil me-2"></i> Edit Profile
+                </a>
+                <a href="/weight_history" class="btn btn-primary-custom">
+                    <i class="bi bi-graph-up-arrow me-2"></i> Weight History
+                </a>
+                <a href="/health_goals" class="btn btn-primary-custom">
+                    <i class="bi bi-bullseye me-2"></i> Health Goals
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Footer -->
+    {% include 'footer.html' %}
+</body>
+</html>

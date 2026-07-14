@@ -1,0 +1,156 @@
+================================================================================
+                      DEEP LEARNING RECOMMENDATION SYSTEM - PROJECT SUMMARY
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+This is a comprehensive health and nutrition recommendation system built to provide
+personalized meal and exercise plans based on user health data, disease conditions,
+and severity levels.
+
+2. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+FRONTEND:
+- React 19 (with React DOM) - UI library
+- Vite 8 - Build tool and dev server
+- Tailwind CSS - CSS framework
+- Axios - HTTP client for API communication
+- Lucide React - Icon library
+- React Router DOM - Client-side routing
+- TypeScript - Static type checking (optional)
+
+BACKEND:
+- Flask 3 - Web framework for API
+- Flask-CORS - Cross-origin resource sharing
+- SQLAlchemy - ORM for database access
+- SQLite - Primary database (MySQL as secondary option)
+- Pandas - Data manipulation and analysis
+- NumPy - Numerical computations
+- Scikit-learn - ML utilities (preprocessing, similarity metrics)
+- TensorFlow/Keras - Deep learning framework
+- Matplotlib/Seaborn - Data visualization (for EDA)
+
+DATABASE:
+- SQLite (default, fallback)
+- MySQL (alternative, configurable)
+
+3. ALGORITHMS & MODELS
+--------------------------------------------------------------------------------
+A. MEAL PLAN RECOMMENDATION:
+   - Rule-Based Filtering: Disease and severity-specific nutrient weights
+   - Content-Based Filtering: Cosine similarity on nutrition features
+   - Collaborative Filtering: Neural Collaborative Filtering (NCF)
+   - Hybrid System: Weighted fusion of rule-based, content-based, and collaborative scores
+
+B. DISEASE SEVERITY PREDICTION:
+   - Deep Neural Networks (DNN) with Dense Layers
+   - For: Diabetes, Obesity, Kidney Disease severity classification
+   - Input features for Diabetes: age, gender, BMI, HbA1c, blood glucose
+   - Input features for Obesity: age, gender, BMI
+   - Input features for Kidney Disease: age, gender, BMI, sodium, potassium, BP, serum creatinine
+   - Loss: Sparse Categorical Crossentropy
+   - Metrics: Accuracy, Precision, Recall, F1 score
+
+C. EXERCISE PLAN:
+   - Rule-based exercise selection based on disease and severity
+   - Weekly structured exercise plan with different exercise types and durations
+
+D. USER FEEDBACK & ADAPTATION:
+   - Q-Learning Reinforcement Learning
+   - Exploration rate decay
+   - Updates recommendations based on user acceptance/rejection feedback
+   - State space: (disease, severity, region, meal time)
+
+4. KEY FEATURES & CONCEPTS
+--------------------------------------------------------------------------------
+- User Registration & Authentication (via Flask sessions
+- User Profile Management (personal info, medical data, diet preferences)
+- Personalized 7-day Meal Plan
+- Personalized 7-day Exercise Plan
+- Dashboard (user health metrics, weight tracking history)
+- Weight Tracking History visualization
+- Goal Setting
+- Admin Dashboard
+- Disease-Specific Recommendations
+- Severity Classification
+- Nutrient-Based Scoring
+- Food Similarity Matching
+- Collaborative Filtering for Personalization
+- Reinforcement Learning for Adaptive Recommendations
+- Weight History Tracking
+- Profile Completion Tracking
+- Activity Log for Exercise/Meal Completion
+
+5. PROJECT WORKFLOW
+--------------------------------------------------------------------------------
+Step 1: User Onboarding
+   → Collects user personal info, health data, disease condition, severity, allergies, etc.
+
+Step 2: Profile Storage
+   → Stores user data in database
+   → Calculates BMI
+   → Initializes user session
+
+Step 3: Recommendation Generation
+   a. MEAL PLAN:
+     → 1. Get rule-based scores (disease/severity-specific nutrient weights)
+     → 2. Get content-based scores (cosine similarity to liked foods nutrition)
+     → 3. Get collaborative filtering scores (NCF)
+     → 4. Combine into hybrid scores using weighted fusion
+     → 5. Generate 7-day meal plan
+
+   b. EXERCISE PLAN:
+     → 1. Get user disease and severity
+     → 2. Recommend exercises based on rules
+     → 3. Generate weekly plan with exercise types and durations
+
+Step 4: User Feedback & Interaction
+   → User can mark meals/exercises as completed
+   → Q-Learning model updates recommendations based on acceptance/rejection feedback
+
+Step 5: Dashboard & History
+   → User can track weight history
+   → View health goals
+   → Update profile
+
+6. KEY FILES & DIRECTORIES
+--------------------------------------------------------------------------------
+backend/: Main backend application
+  - app.py: Flask server with API endpoints
+  - models.py: User, WeightHistory, ActivityLog models
+  - dashboard_service.py: Dashboard data service
+  - meal_plan_service.py: Meal plan generation
+  - exercise_recommender.py: Exercise plan generation
+  - local_db.py: SQLite database initialization
+  - templates/: HTML templates (admin/register.html
+frontend/: React frontend app
+  - src/pages/: Pages (Onboarding, Dashboard, MealPlan, ExercisePlan, etc)
+  - src/components/: Components (Layout, MealCard, etc)
+  - src/api/client.js: Axios API client
+  - src/context/: User context management
+recommendation/: Recommendation engine code
+  - recommendation.py: HybridRecommendationSystem class
+  - rl_model.py: Q-LearningRecommender
+  - severity_classifier.py: Severity classification
+ncf_models/: Neural Collaborative Filtering
+  - model.py: NCFModel class
+  - predict.py: NCF prediction
+datasets/: Raw and processed data files
+  - cleaned_dataset.csv: Nutrition data
+  - cleaned_disease_dataset.csv: Disease datasets
+notebooks/: EDA notebooks
+database/: Database related files
+  - db.py: SQLAlchemy models and DB setup
+
+7. DATA SOURCES
+--------------------------------------------------------------------------------
+- Nutrition Dataset: 1014 Indian food items with nutritional info
+- Diabetes Dataset: Clinical dataset for severity prediction
+- Obesity Dataset: Clinical dataset for severity prediction
+- Kidney Disease Dataset: Clinical dataset for severity prediction
+
+8. DEPENDENCIES
+--------------------------------------------------------------------------------
+Full list in requirements.txt and frontend/package.json
+
+================================================================================

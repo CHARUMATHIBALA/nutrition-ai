@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrition Recommendation System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-bg: #1a1a2e;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-title {
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Form Section */
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-primary-custom {
+            background: var(--primary-gradient);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+
+        .btn-primary-custom:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Disease Info Card */
+        .disease-info-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .disease-info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .disease-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Food Cards */
+        .food-card {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .food-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .food-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .food-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .food-card.animate-in {
+            animation: slideInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .food-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .food-rank {
+            background: var(--primary-gradient);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .score-badge {
+            background: var(--success-gradient);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .score-breakdown {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .score-row:last-child {
+            border-bottom: none;
+        }
+
+        .score-label {
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .score-value {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .score-value.recommendation {
+            color: #667eea;
+        }
+
+        .score-value.health {
+            color: #28a745;
+        }
+
+        .score-value.nutrition {
+            color: #17a2b8;
+        }
+
+        .component-breakdown {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed rgba(0, 0, 0, 0.1);
+        }
+
+        .component-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .component-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            font-size: 0.85rem;
+        }
+
+        .component-positive {
+            color: #28a745;
+        }
+
+        .component-negative {
+            color: #dc3545;
+        }
+
+        .nutrient-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .nutrient-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .nutrient-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .nutrient-badge.calories {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #c33;
+        }
+
+        .nutrient-badge.protein {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d7a6e;
+        }
+
+        .nutrient-badge.carbs {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #c76a1a;
+        }
+
+        .nutrient-badge.fat {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+            color: #7a4d6e;
+        }
+
+        .nutrient-badge.fiber {
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            color: #1a5fa8;
+        }
+
+        .nutrient-badge.sugar {
+            background: linear-gradient(135deg, #fddb92 0%, #d1fdff 100%);
+            color: #8b6d1a;
+        }
+
+        .nutrient-badge.sodium {
+            background: linear-gradient(135deg, #c1dfc4 0%, #deecdd 100%);
+            color: #2d6a4f;
+        }
+
+        /* Exercise Card Styles */
+        .exercise-icon {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .exercise-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .exercise-detail i {
+            color: #764ba2;
+            font-size: 1rem;
+        }
+
+        .precautions-box {
+            background: linear-gradient(135deg, rgba(250, 112, 154, 0.1) 0%, rgba(254, 225, 64, 0.1) 100%);
+            border-left: 4px solid #fa709a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .precautions-title {
+            font-weight: 600;
+            color: #fa709a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .precautions-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Loading Animation */
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-section.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 25px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Error Section */
+        .error-section {
+            display: none;
+            background: linear-gradient(135deg, #fee 0%, #fcc 100%);
+            border: 2px solid #f88;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .error-section.active {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Disclaimer */
+        .disclaimer-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border-left: 5px solid #ffc107;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .disclaimer-box i {
+            font-size: 1.5rem;
+            color: #856404;
+            margin-right: 10px;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .results-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.8rem;
+        }
+
+        .results-count {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+
+            .header-section,
+            .form-section {
+                padding: 25px;
+            }
+
+            .food-card {
+                padding: 20px;
+            }
+
+            .food-name {
+                font-size: 1.1rem;
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-primary-custom {
+                width: 100%;
+            }
+        }
+
+        /* Icon styles */
+        .icon-large {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Navigation -->
+        {% include 'navbar.html' %}
+
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="text-center">
+                <h1 class="header-title">
+                    <i class="bi bi-heart-pulse"></i> Nutrition Recommendation System
+                </h1>
+                <p class="header-subtitle">Personalized food recommendations based on your health conditions</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap mb-4">
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                        <i class="bi bi-shield-check me-1"></i> AI-Powered
+                    </span>
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                        <i class="bi bi-check-circle me-1"></i> Evidence-Based
+                    </span>
+                    <span class="badge bg-info bg-opacity-10 text-info px-3 py-2">
+                        <i class="bi bi-speedometer2 me-1"></i> Real-Time Analysis
+                    </span>
+                </div>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="/register" class="btn btn-primary-custom">
+                        <i class="bi bi-person-plus me-2"></i> Create Profile
+                    </a>
+                    <a href="/exercise-recommendations" class="btn btn-outline-light">
+                        <i class="bi bi-activity me-2"></i> Exercise Plans
+                    </a>
+                    {% if session.get('user_id') %}
+                    <a href="/profile" class="btn btn-secondary-custom">
+                        <i class="bi bi-person-circle me-2"></i> View Profile
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer-box">
+            <div class="d-flex align-items-start">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>
+                    <strong>Medical Disclaimer:</strong> This system is for educational purposes only. 
+                    Recommendations should not replace professional medical advice. 
+                    Always consult qualified healthcare professionals for dietary guidance.
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Exercise Card -->
+        <div class="disease-info-card" id="todayExerciseCard" style="display: none;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h4 class="mb-2">
+                        <i class="bi bi-activity me-2"></i>Today's Recommended Exercise
+                    </h4>
+                    <div id="todayExerciseContent">
+                        <!-- Exercise content will be loaded here -->
+                    </div>
+                </div>
+                <a href="/exercise-recommendations" class="btn btn-sm btn-outline-primary">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Score Explanation -->
+        <div class="disease-info-card">
+            <h4 class="mb-3">
+                <i class="bi bi-info-circle me-2"></i>Score Calculation Explained
+            </h4>
+            <div class="row">
+                <div class="col-md-4">
+                    <h6 class="text-info mb-2">Nutrition Score (0-100%)</h6>
+                    <p class="text-muted mb-2 small">
+                        <strong>Formula:</strong><br>
+                        Protein Score + Fiber Score + Vitamin Score + Mineral Score - Sugar Penalty - Fat Penalty - Sodium Penalty
+                    </p>
+                    <ul class="small text-muted mb-0">
+                        <li><strong>Protein Score:</strong> Normalized protein content (0-25%)</li>
+                        <li><strong>Fiber Score:</strong> Normalized fiber content (0-25%)</li>
+                        <li><strong>Vitamin Score:</strong> Average of all normalized vitamin values (0-25%)</li>
+                        <li><strong>Mineral Score:</strong> Average of all normalized mineral values (0-25%)</li>
+                        <li><strong>Sugar Penalty:</strong> Normalized sugar content (0-20%)</li>
+                        <li><strong>Fat Penalty:</strong> Normalized fat content (0-15%)</li>
+                        <li><strong>Sodium Penalty:</strong> Normalized sodium content (0-15%)</li>
+                    </ul>
+                    <p class="text-muted small mt-2">
+                        <em>All nutrients are normalized to 0-1 scale using min-max normalization based on the dataset's min/max values</em>
+                    </p>
+                    <p class="text-muted small mt-1">
+                        <em>Final Nutrition Score is clamped between 0% and 100%</em>
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-success mb-2">Health Score (0-100%)</h6>
+                    <p class="text-muted mb-2 small">
+                        Disease-specific score tailored to your condition and its severity
+                    </p>
+                    <p class="text-muted mb-2 small">
+                        Uses disease and severity-specific nutrient weights
+                    </p>
+                    <ul class="small text-muted mb-0">
+                        <li><strong>Positive weights:</strong> Nutrients you should maximize (beneficial)</li>
+                        <li><strong>Negative weights:</strong> Nutrients you should minimize (harmful)</li>
+                        <li><strong>Severity impact:</strong> Higher severity = stricter (more extreme) weights</li>
+                    </ul>
+                    <p class="text-muted small mt-2">
+                        <em>Calculated by summing weighted normalized nutrient values and dividing by maximum possible score</em>
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-primary mb-2">Recommendation Score (0-100%)</h6>
+                    <p class="text-muted mb-2 small">
+                        <strong>Formula:</strong><br>
+                        (0.6 × Health Score) + (0.4 × Nutrition Score)
+                    </p>
+                    <p class="text-muted mb-2 small">
+                        Combines disease-specific health needs with overall nutritional quality
+                    </p>
+                    <ul class="small text-muted mb-0">
+                        <li><strong>Health Weight (60%):</strong> Prioritizes your specific disease needs first</li>
+                        <li><strong>Nutrition Weight (40%):</strong> Ensures the food still has good overall nutrition</li>
+                        <li><strong>Final Score:</strong> 0-100% where 100% is perfect for your health</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+            <h3 class="mb-4">
+                <i class="bi bi-sliders me-2"></i> Configure Your Preferences
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <label class="form-label" for="disease">
+                        <i class="bi bi-capsule me-2"></i>Disease Type
+                    </label>
+                    <select class="form-select" id="disease" onchange="updateMarkerFields()">
+                        <option value="diabetes">Diabetes</option>
+                        <option value="obesity">Obesity</option>
+                        <option value="kidney">Kidney Disease</option>
+                        <option value="hypertension">Hypertension</option>
+                        <option value="heart_disease">Heart Disease</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="severity">
+                        <i class="bi bi-activity me-2"></i>Severity Level
+                    </label>
+                    <select class="form-select" id="severity">
+                        <option value="">Auto-calculate from markers</option>
+                        <option value="normal">Normal</option>
+                        <option value="mild">Mild</option>
+                        <option value="moderate" selected>Moderate</option>
+                        <option value="severe">Severe</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="top_n">
+                        <i class="bi bi-list-ol me-2"></i>Number of Recommendations
+                    </label>
+                    <select class="form-select" id="top_n">
+                        <option value="5">Top 5</option>
+                        <option value="10" selected>Top 10</option>
+                        <option value="15">Top 15</option>
+                        <option value="20">Top 20</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Medical Markers Section -->
+            <div class="mt-4 pt-4 border-top">
+                <h5 class="mb-3">
+                    <i class="bi bi-clipboard2-pulse me-2"></i>Medical Markers
+                    <small class="text-muted">(Optional - for auto severity classification)</small>
+                </h5>
+                <div class="row g-3" id="markerFields">
+                    <!-- Diabetes Markers -->
+                    <div class="col-md-3 marker-field" data-disease="diabetes">
+                        <label class="form-label" for="hba1c">
+                            <i class="bi bi-droplet-fill me-1"></i>HbA1c (%)
+                        </label>
+                        <input type="number" class="form-control" id="hba1c" step="0.1" min="3" max="15" placeholder="e.g., 7.5">
+                        <small class="text-muted" style="font-size: 0.75rem;">&lt;7 Mild, 7-9 Moderate, &gt;9 Severe</small>
+                    </div>
+
+                    <!-- Hypertension Markers -->
+                    <div class="col-md-3 marker-field" data-disease="hypertension">
+                        <label class="form-label" for="systolic">
+                            <i class="bi bi-heart-pulse me-1"></i>Systolic BP (mmHg)
+                        </label>
+                        <input type="number" class="form-control" id="systolic" min="70" max="250" placeholder="e.g., 140">
+                    </div>
+                    <div class="col-md-3 marker-field" data-disease="hypertension">
+                        <label class="form-label" for="diastolic">
+                            <i class="bi bi-heart-pulse me-1"></i>Diastolic BP (mmHg)
+                        </label>
+                        <input type="number" class="form-control" id="diastolic" min="40" max="150" placeholder="e.g., 90">
+                        <small class="text-muted" style="font-size: 0.75rem;">&lt;120/80 Normal, 120-139/80-89 Mild</small>
+                    </div>
+
+                    <!-- Kidney Disease Markers -->
+                    <div class="col-md-3 marker-field" data-disease="kidney">
+                        <label class="form-label" for="egfr">
+                            <i class="bi bi-heart-fill me-1"></i>eGFR (mL/min/1.73m²)
+                        </label>
+                        <input type="number" class="form-control" id="egfr" min="0" max="150" placeholder="e.g., 45">
+                        <small class="text-muted" style="font-size: 0.75rem;">≥90 Normal, 60-89 Mild, 30-59 Moderate</small>
+                    </div>
+
+                    <!-- Heart Disease Markers -->
+                    <div class="col-md-3 marker-field" data-disease="heart_disease">
+                        <label class="form-label" for="risk_score">
+                            <i class="bi bi-heart me-1"></i>Risk Score (0-100)
+                        </label>
+                        <input type="number" class="form-control" id="risk_score" min="0" max="100" placeholder="e.g., 25">
+                        <small class="text-muted" style="font-size: 0.75rem;">&lt;10 Normal, 10-19 Mild, 20-29 Moderate</small>
+                    </div>
+
+                    <!-- Obesity Markers -->
+                    <div class="col-md-3 marker-field" data-disease="obesity">
+                        <label class="form-label" for="bmi">
+                            <i class="bi bi-person-fill me-1"></i>BMI
+                        </label>
+                        <input type="number" class="form-control" id="bmi" min="10" max="50" step="0.1" placeholder="e.g., 32">
+                        <small class="text-muted" style="font-size: 0.75rem;">&lt;25 Normal, 25-29.9 Mild, 30-34.9 Moderate</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-primary-custom" onclick="getRecommendations()" id="submitBtn">
+                    <i class="bi bi-magic me-2"></i> Get Recommendations
+                </button>
+            </div>
+        </div>
+
+        <!-- Disease Info Card -->
+        <div class="disease-info-card" id="diseaseInfo">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <i class="bi bi-heart disease-icon text-primary"></i>
+                </div>
+                <div class="col-md-10">
+                    <h4 class="mb-2" id="diseaseTitle">Select a disease to see information</h4>
+                    <p class="text-muted mb-0" id="diseaseDescription">
+                        Choose your health condition above to get personalized food recommendations based on nutritional analysis.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Section -->
+        <div class="error-section" id="error">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-circle-fill me-3 fs-4"></i>
+                <div>
+                    <strong>Error:</strong> <span id="errorMessage"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Section -->
+        <div class="loading-section" id="loading">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">
+                <i class="bi bi-gear-fill me-2"></i> Analyzing nutritional data...
+            </p>
+            <p class="text-muted">This may take a few moments</p>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="results">
+            <div class="results-header">
+                <h2 class="results-title" id="resultsTitle">
+                    <i class="bi bi-trophy-fill me-2 text-warning"></i> Recommended Foods
+                </h2>
+                <span class="results-count" id="resultsCount">0 Results</span>
+            </div>
+            <div id="resultsGrid"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Disease information
+        const diseaseInfo = {
+            diabetes: {
+                icon: 'bi-droplet-fill',
+                title: 'Diabetes Management',
+                description: 'Foods recommended for diabetes focus on low glycemic index, high fiber, and controlled carbohydrate intake to help manage blood sugar levels effectively.'
+            },
+            obesity: {
+                icon: 'bi-person-fill',
+                title: 'Weight Management',
+                description: 'Recommendations for obesity focus on low-calorie, high-protein, and high-fiber foods to support healthy weight loss and maintenance.'
+            },
+            kidney: {
+                icon: 'bi-heart-fill',
+                title: 'Kidney Health',
+                description: 'Kidney-friendly foods are low in sodium, potassium, and phosphorus to reduce strain on kidney function and prevent complications.'
+            },
+            hypertension: {
+                icon: 'bi-heart-pulse',
+                title: 'Blood Pressure Management',
+                description: 'Foods for hypertension focus on low sodium, high potassium, and controlled calories to help manage blood pressure levels.'
+            },
+            heart_disease: {
+                icon: 'bi-heart',
+                title: 'Heart Health',
+                description: 'Heart-healthy foods are low in saturated fat, cholesterol, and sodium while being rich in fiber and omega-3 fatty acids.'
+            }
+        };
+
+        // Update disease info on selection change
+        document.getElementById('disease').addEventListener('change', updateDiseaseInfo);
+        document.getElementById('severity').addEventListener('change', updateDiseaseInfo);
+
+        function updateDiseaseInfo() {
+            const disease = document.getElementById('disease').value;
+            const severity = document.getElementById('severity').value;
+            const info = diseaseInfo[disease];
+            
+            document.getElementById('diseaseTitle').textContent = info.title;
+            document.getElementById('diseaseDescription').textContent = info.description + ` Current severity: ${severity ? severity.charAt(0).toUpperCase() + severity.slice(1) : 'Auto-calculated'}`;
+            
+            const iconElement = document.querySelector('.disease-icon');
+            iconElement.className = `bi ${info.icon} disease-icon text-primary`;
+        }
+
+        // Update marker fields based on disease selection
+        function updateMarkerFields() {
+            const disease = document.getElementById('disease').value;
+            const markerFields = document.querySelectorAll('.marker-field');
+            
+            markerFields.forEach(field => {
+                const fieldDisease = field.getAttribute('data-disease');
+                if (fieldDisease === disease) {
+                    field.style.display = 'block';
+                } else {
+                    field.style.display = 'none';
+                }
+            });
+        }
+
+        // Initialize marker fields
+        updateMarkerFields();
+
+        // Initialize disease info
+        updateDiseaseInfo();
+
+        // Load today's exercise
+        loadTodayExercise();
+
+        async function getRecommendations() {
+            const disease = document.getElementById('disease').value;
+            const severity = document.getElementById('severity').value;
+            const top_n = parseInt(document.getElementById('top_n').value);
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const error = document.getElementById('error');
+            
+            // Collect medical markers
+            const markers = {};
+            const hba1c = document.getElementById('hba1c').value;
+            const systolic = document.getElementById('systolic').value;
+            const diastolic = document.getElementById('diastolic').value;
+            const egfr = document.getElementById('egfr').value;
+            const risk_score = document.getElementById('risk_score').value;
+            const bmi = document.getElementById('bmi').value;
+            
+            if (hba1c) markers.hba1c = parseFloat(hba1c);
+            if (systolic) markers.systolic = parseFloat(systolic);
+            if (diastolic) markers.diastolic = parseFloat(diastolic);
+            if (egfr) markers.egfr = parseFloat(egfr);
+            if (risk_score) markers.risk_score = parseFloat(risk_score);
+            if (bmi) markers.bmi = parseFloat(bmi);
+            
+            // Reset UI
+            error.classList.remove('active');
+            results.classList.remove('active');
+            loading.classList.add('active');
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        disease: disease,
+                        severity: severity || null,  // Send null if empty for auto-classification
+                        top_n: top_n,
+                        ...markers
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    throw new Error(data.error || 'Failed to get recommendations');
+                }
+            } catch (err) {
+                document.getElementById('errorMessage').textContent = err.message;
+                error.classList.add('active');
+            } finally {
+                loading.classList.remove('active');
+                submitBtn.disabled = false;
+            }
+        }
+        
+        function displayResults(data) {
+            const results = document.getElementById('results');
+            const resultsGrid = document.getElementById('resultsGrid');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            const diseaseName = (data.disease || 'unknown').charAt(0).toUpperCase() + (data.disease || 'unknown').slice(1);
+            const severityName = (data.severity || 'moderate').charAt(0).toUpperCase() + (data.severity || 'moderate').slice(1);
+            
+            resultsTitle.innerHTML = `<i class="bi bi-trophy-fill me-2 text-warning"></i> Top ${data.recommendations.length} Foods for ${diseaseName} (${severityName})`;
+            resultsCount.textContent = `${data.recommendations.length} Results`;
+            
+            resultsGrid.innerHTML = '';
+            
+            data.recommendations.forEach((food, index) => {
+                const card = document.createElement('div');
+                card.className = 'food-card animate-in';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                let nutrientsHtml = '';
+                if (food.nutrients && Object.keys(food.nutrients).length > 0) {
+                    nutrientsHtml = '<div class="nutrient-badges">';
+                    for (const [nutrient, value] of Object.entries(food.nutrients)) {
+                        const nutrientClass = getNutrientClass(nutrient);
+                        const nutrientIcon = getNutrientIcon(nutrient);
+                        nutrientsHtml += `
+                            <span class="nutrient-badge ${nutrientClass}">
+                                <i class="bi ${nutrientIcon}"></i>
+                                ${formatNutrientName(nutrient)}: ${formatValue(value)}
+                            </span>
+                        `;
+                    }
+                    nutrientsHtml += '</div>';
+                }
+                
+                card.innerHTML = `
+                    <div class="food-name">
+                        <span class="food-rank">${index + 1}</span>
+                        ${food.name}
+                    </div>
+                    <div class="score-breakdown">
+                        <div class="score-row">
+                            <span class="score-label"><i class="bi bi-nut-fill me-2"></i>Nutrition Score</span>
+                            <span class="score-value nutrition">${(food.nutrition_score * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="score-row">
+                            <span class="score-label"><i class="bi bi-heart-pulse me-2"></i>Health Score</span>
+                            <span class="score-value health">${(food.health_score * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="score-row">
+                            <span class="score-label"><i class="bi bi-star-fill me-2"></i>Recommendation Score</span>
+                            <span class="score-value recommendation">${(food.recommendation_score * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="component-breakdown">
+                            <div class="component-title">
+                                <i class="bi bi-calculator me-1"></i> Nutrition Breakdown
+                            </div>
+                            <div class="component-item">
+                                <span>Protein Score</span>
+                                <span class="component-positive">+${(food.component_scores.protein_score * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="component-item">
+                                <span>Fiber Score</span>
+                                <span class="component-positive">+${(food.component_scores.fiber_score * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="component-item">
+                                <span>Vitamin Score</span>
+                                <span class="component-positive">+${(food.component_scores.vitamin_score * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="component-item">
+                                <span>Mineral Score</span>
+                                <span class="component-positive">+${(food.component_scores.mineral_score * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="component-item">
+                                <span>Sugar Penalty</span>
+                                <span class="component-negative">-${(food.component_scores.sugar_penalty * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="component-item">
+                                <span>Fat Penalty</span>
+                                <span class="component-negative">-${(food.component_scores.fat_penalty * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="component-item">
+                                <span>Sodium Penalty</span>
+                                <span class="component-negative">-${(food.component_scores.sodium_penalty * 100).toFixed(1)}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${nutrientsHtml}
+                `;
+                
+                resultsGrid.appendChild(card);
+            });
+            
+            results.classList.add('active');
+            
+            // Scroll to results
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function getNutrientClass(nutrient) {
+            const nutrientLower = nutrient.toLowerCase();
+            if (nutrientLower.includes('calorie')) return 'calories';
+            if (nutrientLower.includes('protein')) return 'protein';
+            if (nutrientLower.includes('carb')) return 'carbs';
+            if (nutrientLower.includes('fat')) return 'fat';
+            if (nutrientLower.includes('fiber')) return 'fiber';
+            if (nutrientLower.includes('sugar')) return 'sugar';
+            if (nutrientLower.includes('sodium')) return 'sodium';
+            return 'calories';
+        }
+
+        // Load today's exercise
+        async function loadTodayExercise() {
+            try {
+                const response = await fetch('/api/today-exercise');
+                const data = await response.json();
+                
+                if (data.success && data.exercise) {
+                    const exerciseCard = document.getElementById('todayExerciseCard');
+                    const exerciseContent = document.getElementById('todayExerciseContent');
+                    
+                    exerciseContent.innerHTML = `
+                        <div class="exercise-name mb-2">
+                            <i class="bi bi-person-walking exercise-icon"></i>
+                            ${data.exercise.exercise_name}
+                        </div>
+                        <div class="exercise-detail">
+                            <i class="bi bi-clock"></i>
+                            <strong>Duration:</strong> ${data.exercise.duration}
+                        </div>
+                        <div class="exercise-detail">
+                            <i class="bi bi-calendar-week"></i>
+                            <strong>Frequency:</strong> ${data.exercise.frequency}
+                        </div>
+                        <div class="calories-badge mt-2">
+                            <i class="bi bi-fire"></i> ${data.exercise.calories_burned_per_session} calories/session
+                        </div>
+                        <div class="precautions-box mt-2" style="padding: 10px; font-size: 0.85rem;">
+                            <div class="precautions-title" style="font-size: 0.9rem;">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Precautions
+                            </div>
+                            <div class="precautions-text">
+                                ${data.exercise.precautions}
+                            </div>
+                        </div>
+                    `;
+                    
+                    exerciseCard.style.display = 'block';
+                }
+            } catch (error) {
+                console.log('No user logged in or error loading exercise:', error);
+            }
+        }
+
+        function getNutrientIcon(nutrient) {
+            const nutrientLower = nutrient.toLowerCase();
+            if (nutrientLower.includes('calorie')) return 'bi-fire';
+            if (nutrientLower.includes('protein')) return 'bi-egg-fried';
+            if (nutrientLower.includes('carb')) return 'bi-bread-slice';
+            if (nutrientLower.includes('fat')) return 'bi-droplet';
+            if (nutrientLower.includes('fiber')) return 'bi-tree';
+            if (nutrientLower.includes('sugar')) return 'bi-cup-hot';
+            if (nutrientLower.includes('sodium')) return 'bi-shield';
+            return 'bi-info-circle';
+        }
+
+        function formatNutrientName(nutrient) {
+            return nutrient.replace(/\(.*\)/, '').trim();
+        }
+
+        function formatValue(value) {
+            if (typeof value === 'number') {
+                return value.toFixed(1);
+            }
+            return value;
+        }
+    </script>
+
+    <!-- Footer -->
+    {% include 'footer.html' %}
+</body>
+</html>

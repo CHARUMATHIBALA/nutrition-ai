@@ -1,0 +1,847 @@
+================================================================================
+                    DEEP LEARNING RECOMMENDATION SYSTEM
+                         COMPREHENSIVE PROJECT DOCUMENTATION
+================================================================================
+
+1. PROJECT TITLE
+----------------
+Deep Learning Recommendation System for Personalized Nutrition and Exercise
+
+2. OBJECTIVE
+-----------
+The objective of this project is to provide personalized food and exercise recommendations for individuals with various health conditions (diabetes, hypertension, kidney disease, obesity, heart disease). The system uses machine learning and deep learning models to analyze user health data and suggest appropriate meals and exercises based on disease severity, nutritional requirements, and personal preferences.
+
+3. PROBLEM STATEMENT
+-------------------
+People with chronic health conditions often struggle to find appropriate food and exercise recommendations that match their specific health needs. Existing solutions are often generic and do not account for individual disease severity, nutritional requirements, or personal preferences. This project addresses this gap by building an intelligent recommendation system that considers:
+
+- Disease type and severity
+- Personal health metrics (BMI, age, gender, activity level)
+- Nutritional constraints (calories, sugar, sodium limits)
+- Food preferences and allergies
+- Exercise capabilities based on health condition
+
+4. OVERVIEW
+----------
+This is a full-stack web application with a Flask backend and React frontend. The backend implements multiple recommendation algorithms:
+
+- Hybrid Recommendation System: Combines rule-based, content-based, and collaborative filtering
+- Q-Learning Recommender: Reinforcement learning for adaptive recommendations
+- Exercise Recommender: Disease-specific exercise suggestions
+- Deep Neural Networks: For disease severity prediction (diabetes, kidney, obesity)
+
+The system uses both MySQL (with SQLite fallback) for data persistence and provides REST API endpoints for the React frontend to consume.
+
+5. FOLDER STRUCTURE
+-----------------
+DeepLearningRecommendationSystem/
+├── backend/                    # Flask backend application
+│   ├── app.py                 # Main Flask application with API endpoints
+│   ├── dashboard_service.py   # Dashboard data aggregation
+│   ├── exercise_recommender.py # Exercise recommendation logic
+│   ├── feedback.py            # Q-learning recommender initialization
+│   ├── local_db.py            # SQLite database setup (fallback)
+│   ├── meal_plan_service.py   # Meal plan generation logic
+│   └── models.py              # Database ORM models
+├── database/                   # MySQL database configuration
+│   ├── db.py                  # SQLAlchemy models and engine setup
+│   ├── seed.py                # Database seeding script
+│   └── migrate_data.py        # ETL migration script
+├── recommendation/            # Recommendation algorithms
+│   ├── nutrition_recommender.py # Rule-based nutrition scoring
+│   ├── recommendation.py      # Hybrid recommendation system
+│   ├── severity_classifier.py # Disease severity classification
+│   ├── optimizer.py          # Simulated annealing optimizer
+│   └── rl_model.py           # Q-learning reinforcement learning
+├── ncf_models/               # Neural Collaborative Filtering
+│   ├── model.py              # NCF model architecture
+│   ├── train.py              # NCF training script
+│   ├── predict.py            # NCF prediction interface
+│   ├── diabetes_dnn.py       # Diabetes severity DNN
+│   ├── kidney_dnn.py         # Kidney disease DNN
+│   └── obesity_dnn.py        # Obesity prediction DNN
+├── utils/                    # Utility modules
+│   ├── data_loader.py        # Unified data loading utility
+│   └── schema_validator.py   # Dataset schema validation
+├── datasets/                 # Data files
+│   ├── cleaned_dataset.csv    # Processed food nutrition data
+│   ├── cleaned_disease_dataset.csv # Clinical patient data
+│   ├── diabetes_prediction_dataset.csv.xlsx # Raw diabetes data
+│   ├── kidney_disease.csv.xlsx # Raw kidney disease data
+│   ├── Obesity prediction.csv.xlsx # Raw obesity data
+│   ├── Indian_Food_Nutrition_Processed.csv # Indian food data
+│   ├── dataset_engineering.py # Data preprocessing pipeline
+│   └── preprocess_diabetes.py # Diabetes preprocessing
+├── frontend/                 # React frontend
+│   ├── src/
+│   │   ├── main.jsx          # React entry point
+│   │   ├── App.jsx           # Main app with routing
+│   │   ├── api/
+│   │   │   └── client.js     # API client with axios
+│   │   ├── context/
+│   │   │   └── UserContext.jsx # User authentication context
+│   │   ├── components/
+│   │   │   ├── Layout.jsx    # Main layout with sidebar
+│   │   │   ├── MealCard.jsx  # Meal display component
+│   │   │   ├── MetricCard.jsx # Metric display component
+│   │   │   └── ProgressRing.jsx # Progress ring component
+│   │   └── pages/
+│   │       ├── Landing.jsx   # Landing page
+│   │       ├── Login.jsx     # Login page
+│   │       ├── Onboarding.jsx # User onboarding
+│   │       ├── Dashboard.jsx # Main dashboard
+│   │       ├── MealPlan.jsx  # Meal plan display
+│   │       ├── ExercisePlan.jsx # Exercise plan display
+│   │       ├── Profile.jsx   # User profile
+│   │       ├── WeightTracking.jsx # Weight tracking
+│   │       ├── Goals.jsx     # Health goals
+│   │       ├── Reports.jsx   # Reports page
+│   │       └── Settings.jsx  # Settings page
+│   └── package.json          # Frontend dependencies
+├── models/                   # Trained model storage
+│   ├── ncf_model.keras       # Trained NCF model
+│   └── ncf_metadata.pkl      # NCF training metadata
+├── run_backend.py            # Backend entry point
+├── requirements.txt          # Python dependencies
+└── README.md                 # Project documentation
+
+6. EXPLANATION OF ALL PYTHON FILES
+----------------------------------
+
+BACKEND DIRECTORY:
+
+- app.py: Main Flask application file. Sets up Flask app, CORS, database initialization. Defines all API endpoints for recommendations, user management, dashboard data, meal plans, exercise plans, feedback, and health tracking. Implements lazy loading of recommenders.
+
+- dashboard_service.py: Provides functions to aggregate dashboard data. Calculates profile completion percentage, generates weight history and calorie consumption data, and compiles overall dashboard payload.
+
+- exercise_recommender.py: Implements ExerciseRecommender class with predefined exercise database for different diseases (diabetes, hypertension, obesity) across severity levels (mild, moderate, severe). Provides methods to initialize database and retrieve recommendations.
+
+- feedback.py: Initializes and provides access to QLearningRecommender. Sets up paths for food data and Q-table. Uses lazy loading pattern.
+
+- local_db.py: Manages SQLite database setup as fallback if MySQL fails. Defines DB_PATH, get_db_connection context manager, init_db for table creation, and utility functions for BMI calculation.
+
+- meal_plan_service.py: Contains logic for generating 7-day personalized meal plans. Defines meal slots, meal tags, food image URLs. Uses HybridRecommendationSystem to get food recommendations and distributes them across meal slots. Includes calculate_daily_calories for estimating user calorie needs.
+
+- models.py: Defines Python classes (User, UserProfile, WeightHistory, HealthGoal, Exercise) as ORM models for database interaction. Provides methods for creating, reading, updating, and deleting records. Compatible with both SQLite and MySQL.
+
+DATABASE DIRECTORY:
+
+- db.py: SQLAlchemy ORM models and database engine configuration. Defines models for User, Disease, FoodItem, NutritionFact, ExerciseLibrary, Recommendation, RecommendationHistory, Favorite, UserPreference, ActivityLog, ModelPrediction, WeightHistory, HealthGoal, MealPlan, ExercisePlan. Implements connection pooling and automatic fallback to SQLite.
+
+- seed.py: Script to seed default exercises into the database. Contains DEFAULT_EXERCISES dictionary with exercise data for diabetes, hypertension, and obesity across severity levels.
+
+- migrate_data.py: ETL migration script to import data from CSV files into MySQL database. Migrates food nutrition data and clinical patient data. Handles batch insertion and transaction rollbacks.
+
+RECOMMENDATION DIRECTORY:
+
+- nutrition_recommender.py: Defines NutritionRecommender class for rule-based food scoring. Loads food data, defines nutrient weights for different diseases and severities, calculates food scores based on nutritional content. Uses SeverityClassifier for auto-classification.
+
+- recommendation.py: Defines HybridRecommendationSystem class that combines rule-based, content-based, and collaborative filtering. Loads food data, preprocesses nutrition features, computes cosine similarity matrix, loads NCF model. Main recommend() method generates hybrid recommendations with weighted fusion.
+
+- severity_classifier.py: Defines SeverityClassifier class for classifying disease severity based on medical markers. Includes methods for diabetes (HbA1c), hypertension (blood pressure), kidney (eGFR), heart disease (risk score), and obesity (BMI) classification.
+
+- optimizer.py: Defines SimulatedAnnealingOptimizer class for meal plan optimization. Uses simulated annealing algorithm to optimize meal selections based on nutrition score, preference score, acceptance probability, calories, disease risk, sugar, sodium, and cost.
+
+- rl_model.py: Defines QLearningRecommender class for reinforcement learning-based recommendations. Implements Q-learning algorithm with state space (disease, severity, region, meal_time) and action space (food items). Includes methods for selecting actions, calculating rewards, updating Q-table, and processing user feedback.
+
+NCF_MODELS DIRECTORY:
+
+- model.py: Defines NCFModel class for Neural Collaborative Filtering. Builds neural network with embedding layers for users and foods, optional content features, and dense hidden layers. Compiles with Adam optimizer and MSE loss.
+
+- train.py: Training script for NCF model. Generates synthetic training data, preprocesses data with encoders and scalers, trains the model, and saves model and metadata.
+
+- predict.py: Defines NCFTrainer class for loading trained model and making predictions. Provides methods for predicting ratings for user-food pairs and recommending top-k foods.
+
+- diabetes_dnn.py: Defines DiabetesDNN class for diabetes severity prediction using deep neural network. Implements model architecture with batch normalization and dropout, training with callbacks (early stopping, checkpointing, learning rate reduction).
+
+- kidney_dnn.py: Defines KidneyDNN class for kidney disease prediction. Similar architecture to diabetes DNN, trained on kidney disease dataset.
+
+- obesity_dnn.py: Defines ObesityDNN class for obesity prediction. Similar architecture to other DNN models, trained on obesity dataset.
+
+UTILS DIRECTORY:
+
+- data_loader.py: Unified data loading utility. Provides load_food_data() and load_disease_data() functions that try database first, then fall back to CSV files. Eliminates duplicate loading code across modules.
+
+- schema_validator.py: Schema validation for datasets. Defines FOOD_SCHEMA and DISEASE_SCHEMA with expected columns and data types. Provides validation functions to check DataFrames against schemas.
+
+7. IMPORTANT FUNCTIONS/CLASSES
+------------------------------
+
+BACKEND:
+
+- get_recommender(): Lazy loads HybridRecommendationSystem singleton
+- get_rl_recommender(): Lazy loads QLearningRecommender singleton
+- get_exercise_recommender(): Lazy loads ExerciseRecommender singleton
+- calculate_daily_calories(): Estimates daily calorie target based on user metrics
+- calculate_profile_completion(): Calculates user profile completion percentage
+- User class: ORM model for user data with CRUD methods
+- HealthGoal class: ORM model for tracking health goals
+
+RECOMMENDATION:
+
+- HybridRecommendationSystem.recommend(): Main recommendation method with weighted fusion
+- NutritionRecommender.recommend_foods(): Rule-based food scoring
+- SeverityClassifier.classify_diabetes_severity(): Classifies diabetes severity from HbA1c
+- QLearningRecommender.recommend(): Q-learning based recommendations
+- QLearningRecommender.give_feedback(): Updates Q-table with user feedback
+- SimulatedAnnealingOptimizer.optimize(): Optimizes meal plans using simulated annealing
+
+NCF_MODELS:
+
+- NCFModel.build_model(): Builds neural collaborative filtering architecture
+- NCFTrainer.recommend_top_k(): Recommends top-k foods for a user
+- DiabetesDNN.build_model(): Builds DNN for diabetes severity prediction
+- DiabetesDNN.train(): Trains model with callbacks
+
+DATABASE:
+
+- get_db_session(): Context manager for database transactions
+- Base.metadata.create_all(): Creates all database tables
+- User.to_dict(): Converts user object to dictionary
+
+8. ML/DL ALGORITHMS USED
+------------------------
+
+1. Rule-Based Filtering: Nutrition-based scoring system with disease-specific nutrient weights
+2. Content-Based Filtering: Cosine similarity on nutrition features
+3. Collaborative Filtering: Neural Collaborative Filtering (NCF) with embeddings
+4. Reinforcement Learning: Q-Learning for adaptive recommendations
+5. Deep Neural Networks: 
+   - Diabetes severity prediction DNN
+   - Kidney disease prediction DNN
+   - Obesity prediction DNN
+6. Simulated Annealing: Optimization algorithm for meal planning
+7. Severity Classification: Rule-based classification using medical markers
+
+9. LIBRARIES USED
+----------------
+
+PYTHON BACKEND:
+- Flask: Web framework for REST API
+- Flask-CORS: Cross-origin resource sharing
+- SQLAlchemy: ORM for database operations
+- pandas: Data manipulation and analysis
+- numpy: Numerical computing
+- scikit-learn: Machine learning utilities (MinMaxScaler, LabelEncoder, cosine_similarity)
+- TensorFlow/Keras: Deep learning framework
+- pickle: Serialization for Q-table and model metadata
+
+FRONTEND:
+- React: UI framework
+- React Router: Client-side routing
+- Axios: HTTP client for API calls
+- Lucide React: Icon library
+- TailwindCSS: CSS framework for styling
+- Vite: Build tool and dev server
+
+10. DATASET DETAILS
+------------------
+
+Primary Datasets:
+- cleaned_dataset.csv: Processed Indian food nutrition data with 250+ food items including calories, macronutrients, vitamins, minerals, and dietary tags (vegan, vegetarian, gluten-free, diabetic-friendly, etc.)
+- cleaned_disease_dataset.csv: Clinical patient data with demographics, disease labels, severity levels, and nutritional targets
+- Indian_Food_Nutrition_Processed.csv: Raw Indian food nutrition data
+- diabetes_prediction_dataset.csv.xlsx: Raw diabetes clinical data for training DNN
+- kidney_disease.csv.xlsx: Raw kidney disease clinical data for training DNN
+- Obesity prediction.csv.xlsx: Raw obesity clinical data for training DNN
+
+Dataset Features:
+- Food data: Dish name, calories, carbohydrates, protein, fats, sugar, fiber, sodium, calcium, iron, vitamin C, folate, dietary tags
+- Clinical data: Age, gender, BMI, disease type, severity, medical markers (HbA1c, blood pressure, eGFR), nutritional targets (BMR, TDEE, target calories, macro targets)
+
+11. FEATURES
+-----------
+
+User Features:
+- Demographics: Age, gender, height, weight, BMI
+- Health: Disease type, disease severity, medical conditions
+- Lifestyle: Activity level, sleep hours, smoking status, alcohol consumption
+- Preferences: Food preference, cuisine preference, allergies, budget
+- Goals: Weight loss, weight gain, muscle gain, sugar reduction, cholesterol reduction, kidney health improvement
+
+Food Features:
+- Nutritional: Calories, carbohydrates, protein, fats, sugar, fiber, sodium, calcium, iron, vitamin C, folate
+- Engineered: Energy density, protein-carb ratio, fiber-carb ratio, nutrient density score
+- Dietary Tags: Vegan, vegetarian, gluten-free, diabetic-friendly, hypertension-friendly, kidney-friendly, obesity-friendly, heart-disease-friendly
+- Meal Suitability: Breakfast suitable, lunch suitable, dinner suitable, snack suitable
+
+12. PREPROCESSING
+----------------
+
+Data Preprocessing Steps:
+1. Remove duplicate records
+2. Handle missing values: Numeric columns filled with median, categorical with mode
+3. Encode categorical variables using LabelEncoder
+4. Normalize numeric columns using StandardScaler (z-score normalization)
+5. Feature engineering: Calculate ratios, densities, and binary flags
+6. Schema validation to ensure data quality
+7. Save processed datasets for model training
+
+13. FEATURE ENGINEERING
+----------------------
+
+Engineered Features for Food Data:
+- Calories_per_gram: Energy density calculation
+- Protein_Ratio: Protein / total calories
+- Fat_Ratio: Fat / total calories
+- Carbohydrate_Ratio: Carbohydrates / total calories
+- Fiber_Density: Fiber / total calories
+- Sugar_Density: Sugar / total calories
+- Sodium_Density: Sodium / total calories
+- Vitamin_Density: Total vitamins / total calories
+- Mineral_Density: Total minerals / total calories
+- GI_proxy: Glycemic index proxy based on sugar and fiber
+- NOVA_score: Processing level score
+- Health_Score: Overall health score based on nutrients
+- Binary flags: low_carb, high_protein, high_fiber, low_sodium, low_sugar, high_iron, calcium_rich, vitamin_c_rich, folate_rich
+
+Engineered Features for Clinical Data:
+- BMR: Basal Metabolic Rate calculation
+- TDEE: Total Daily Energy Expenditure
+- Target_Calories: Daily calorie target based on goal
+- PAL: Physical Activity Level
+- body_fat_pct: Estimated body fat percentage
+- metabolic_risk: Binary metabolic risk indicator
+- comorbidity_score: Score for multiple conditions
+- Target_VitaminD_IU: Vitamin D target
+- Target_Potassium_mg: Potassium target
+- Target_Phosphorus_mg: Phosphorus target
+- Target_Magnesium_mg: Magnesium target
+
+14. MODEL TRAINING
+-----------------
+
+NCF Model Training:
+- Generates synthetic user-food interaction data
+- Uses real food nutrition data when available
+- Encodes user and food IDs with LabelEncoder
+- Normalizes ratings to 0-1 range with MinMaxScaler
+- Splits data 80-20 train-test with stratification
+- Trains for 30 epochs with batch size 32
+- Uses Adam optimizer with learning rate 0.001
+- Saves model as Keras file and metadata as pickle
+
+DNN Model Training (Diabetes/Kidney/Obesity):
+- Loads disease-specific clinical datasets
+- Encodes target variable (severity) with LabelEncoder
+- Encodes categorical features with LabelEncoder
+- Scales features with StandardScaler
+- Splits data 80-20 test, then 80-20 train-validation
+- Architecture: 128-64-32-16 hidden units with ReLU activation
+- Uses BatchNormalization and Dropout(0.3) for regularization
+- Trains with Adam optimizer (lr=0.001) and sparse categorical crossentropy
+- Implements callbacks: EarlyStopping (patience=15), ModelCheckpoint, ReduceLROBPlateau
+- Maximum 100 epochs with batch size 32
+
+15. HYPERPARAMETERS
+------------------
+
+NCF Model:
+- Embedding dimension: 32
+- Hidden layers: [64, 32, 16]
+- Dropout rate: 0.2
+- Learning rate: 0.001
+- Epochs: 30
+- Batch size: 32
+
+DNN Models (Diabetes/Kidney/Obesity):
+- Hidden units: [128, 64, 32, 16]
+- Dropout rate: 0.3
+- Learning rate: 0.001
+- Max epochs: 100
+- Batch size: 32
+- Early stopping patience: 15
+- Reduce LR patience: 5
+- Reduce LR factor: 0.5
+
+Q-Learning:
+- Learning rate (alpha): 0.1
+- Discount factor (gamma): 0.95
+- Exploration rate (epsilon): 0.1
+- Exploration decay: 0.995
+- Min exploration rate: 0.01
+
+Simulated Annealing:
+- Initial temperature: 1000.0
+- Cooling rate: 0.99
+- Minimum temperature: 0.001
+- Max iterations: 10000
+
+Hybrid Recommendation Weights:
+- Rule-based weight: 0.5
+- Content-based weight: 0.3
+- Collaborative weight: 0.2
+
+16. EVALUATION METRICS
+---------------------
+
+DNN Models:
+- Accuracy
+- Precision (weighted)
+- Recall (weighted)
+- F1 Score (weighted)
+- Confusion Matrix
+- Training/validation loss and accuracy curves
+
+NCF Model:
+- Mean Squared Error (MSE)
+- Mean Absolute Error (MAE)
+
+17. RECOMMENDATION LOGIC
+------------------------
+
+Hybrid Recommendation System:
+1. Rule-Based Filtering: Scores foods based on disease-specific nutrient weights. For diabetes, penalizes sugar and carbs; for hypertension, penalizes sodium; for kidney, restricts protein and sodium.
+2. Content-Based Filtering: Computes cosine similarity between foods based on nutrition features. Recommends foods similar to user's liked foods.
+3. Collaborative Filtering: Uses Neural Collaborative Filtering to predict user preferences based on interaction history.
+4. Weighted Fusion: Combines scores from all three methods with configurable weights (default: 0.5 rule, 0.3 content, 0.2 collaborative).
+5. Re-ranking: Sorts by hybrid score and returns top N recommendations.
+
+Q-Learning Recommender:
+- State space: (disease, severity, region, meal_time)
+- Action space: All food items
+- Reward function: +10 for acceptance, -5 for rejection, +15 for healthy food, -10 for unhealthy food
+- Exploration: Epsilon-greedy with decay
+- Updates Q-table using Bellman equation
+
+Exercise Recommender:
+- Disease-specific exercise database
+- Severity-based intensity levels
+- Returns exercises matching disease and severity
+
+18. API ENDPOINTS
+----------------
+
+Authentication:
+- POST /api/register: User registration/onboarding
+- POST /api/login: User login (email-based)
+- POST /api/logout: User logout
+- GET /api/user: Get current user profile
+- PUT /api/user/profile: Update user profile
+
+Recommendations:
+- POST /api/recommend: Get hybrid food recommendations
+- POST /api/feedback: Submit feedback for RL model
+- GET /api/diseases: Get available diseases
+- GET /api/weights: Get nutrient weights for disease/severity
+- GET /api/marker-info: Get marker information for disease
+
+Meal Plans:
+- GET /api/meal-plan: Get 7-day meal plan
+- POST /api/meal/complete: Mark meal as completed
+
+Exercise Plans:
+- GET /api/weekly-exercise: Get weekly exercise plan
+- POST /api/exercise/complete: Mark exercise day as completed
+- GET /api/exercises: Get exercises for disease/severity
+- POST /api/exercise-recommend: Get exercise recommendations
+
+Dashboard & Tracking:
+- GET /api/dashboard: Get dashboard data
+- GET /api/weight-history: Get user's weight history
+- POST /add_weight: Add weight entry
+- GET /api/goals: Get health goals
+- POST /api/goals: Create health goal
+
+19. DATABASE SCHEMA
+------------------
+
+Main Tables:
+
+users:
+- id (PK), name, age, gender, height, weight, bmi
+- region, food_preference, activity_level, meal_timing
+- allergies, budget, email (unique)
+- disease, disease_severity, medical_conditions
+- sleep_hours, goal_type, target_weight_loss
+- cuisine_preference, profile_complete
+- phone_number, disease_duration, smoking_status, alcohol_consumption
+- state, city
+- allergy_milk, allergy_nuts, allergy_seafood, allergy_egg, allergy_gluten (boolean)
+- goal_weight_loss, goal_weight_gain, goal_maintain_weight, goal_muscle_gain (boolean)
+- goal_reduce_sugar, goal_reduce_cholesterol, goal_improve_kidney_health (boolean)
+- created_at, updated_at
+
+food_items:
+- id (PK), dish_name (unique)
+- energy_density, protein_carb_ratio, fiber_carb_ratio, nutrient_density_score
+- vegan, vegetarian, gluten_free (integer flags)
+- diabetic_friendly, hypertension_friendly, kidney_friendly, obesity_friendly, heart_disease_friendly (integer flags)
+
+nutrition_facts:
+- food_id (PK, FK to food_items)
+- calories, carbohydrates, protein, fats
+- free_sugar, fibre, sodium
+- calcium, iron, vitamin_c, folate
+
+diseases:
+- id (PK), disease_name (unique), description
+
+exercise_library:
+- id (PK), disease_id (FK to diseases)
+- severity, exercise_name, duration, frequency
+- calories_burned_per_session, precautions, image_url
+- created_at
+
+recommendations:
+- id (PK), user_id (FK), food_id (FK)
+- recommendation_score, health_score, nutrition_score
+- content_score, collab_score, hybrid_score
+- created_at
+
+recommendation_history:
+- id (PK), user_id (FK)
+- disease, severity, recommended_foods (JSON)
+- created_at
+
+weight_history:
+- id (PK), user_id (FK)
+- weight, bmi, recorded_at
+
+health_goals:
+- id (PK), user_id (FK)
+- goal_type, target_value, current_value, unit
+- deadline, status, created_at, updated_at
+
+meal_plans:
+- id (PK), user_id (FK)
+- disease, severity, goal
+- daily_calories, diet_type
+- plan_data (JSON), generated_at
+
+exercise_plans:
+- id (PK), user_id (FK)
+- disease, severity
+- plan_data (JSON), generated_at
+
+favorites:
+- id (PK), user_id (FK), food_id (FK)
+- created_at
+- Unique constraint on (user_id, food_id)
+
+user_preferences:
+- id (PK), user_id (FK)
+- preference_key, preference_value
+
+activity_logs:
+- id (PK), user_id (FK)
+- activity_type, day_number, completed_at
+
+model_predictions:
+- id (PK), user_id (FK), disease_id (FK)
+- predicted_severity, confidence_score, created_at
+
+system_logs:
+- id (PK), log_level, message, module_name, created_at
+
+20. FRONTEND ARCHITECTURE
+-----------------------
+
+The frontend is a React single-page application built with:
+
+- React 19.2.7 with Vite as build tool
+- React Router 7.18.1 for client-side routing
+- Axios for API communication
+- Lucide React for icons
+- TailwindCSS 4.3.2 for styling
+
+Component Structure:
+- App.jsx: Main routing component with protected routes
+- Layout.jsx: Sidebar navigation and main content area
+- UserContext.jsx: Authentication context with user state management
+- API client (client.js): Centralized API calls with axios interceptors
+
+Page Components:
+- Landing.jsx: Public landing page
+- Login.jsx: Email-based login
+- Onboarding.jsx: User registration with health profile
+- Dashboard.jsx: Main dashboard with metrics, charts, and quick tips
+- MealPlan.jsx: 7-day meal plan display with day tabs
+- ExercisePlan.jsx: Weekly exercise plan display
+- Profile.jsx: User profile management
+- WeightTracking.jsx: Weight history and tracking
+- Goals.jsx: Health goals management
+- Reports.jsx: Reports and analytics
+- Settings.jsx: Application settings
+
+Reusable Components:
+- MetricCard.jsx: Display metric with icon and accent color
+- MealCard.jsx: Display meal with completion toggle
+- ProgressRing.jsx: Circular progress indicator
+
+Authentication Flow:
+- User data stored in UserContext
+- localStorage used for persistence
+- ProtectedRoute component checks profile_complete flag
+- Automatic redirect based on authentication state
+
+21. AUTHENTICATION
+----------------
+
+The application uses session-based authentication:
+
+- Login: User provides email, server creates session
+- Registration: User completes health profile, server creates user record
+- Session management: Flask session stores user_id
+- Frontend: UserContext manages authentication state
+- Protected routes: Check profile_complete flag before access
+- Logout: Clears session and localStorage
+
+Note: The secret_key in app.py is set to 'your-secret-key-change-in-production' and should be changed for production deployment.
+
+22. WORKFLOW
+-----------
+
+User Onboarding Workflow:
+1. User visits landing page
+2. User clicks "Get Started" and goes to onboarding
+3. User fills in personal information (name, email, age, gender, height, weight)
+4. User selects health condition (disease type)
+5. User provides additional health details (severity markers if known)
+6. User sets preferences (food preference, activity level, goals)
+7. System calculates BMI and daily calorie targets
+8. User account created and redirected to dashboard
+
+Daily Usage Workflow:
+1. User logs in with email
+2. Dashboard displays personalized health summary
+3. User views meal plan for the day
+4. User marks meals as completed
+5. User views exercise plan
+6. User marks exercise as completed
+7. User tracks weight if desired
+8. System updates progress and recommendations
+
+Recommendation Workflow:
+1. User requests recommendations via API
+2. System loads user profile and health data
+3. If severity not provided, classifier determines from markers
+4. Hybrid recommender generates food scores
+5. Q-learning recommender adapts based on feedback
+6. Results returned to frontend for display
+
+23. DATA FLOW
+------------
+
+Food Recommendation Data Flow:
+1. Frontend sends POST /api/recommend with user data
+2. Backend app.py receives request
+3. Lazy loads HybridRecommendationSystem if needed
+4. Loads food data from MySQL or CSV fallback
+5. Calls recommend() with disease, severity, goal, markers
+6. NutritionRecommender scores foods based on nutrient weights
+7. Content-based filtering computes similarity scores
+8. NCF provides collaborative filtering scores (if user known)
+9. Scores normalized and combined with weights
+10. Top N foods returned to frontend
+
+Meal Plan Generation Data Flow:
+1. Frontend sends GET /api/meal-plan with user goal
+2. Backend meal_plan_service.generate_meal_plan() called
+3. Calculates daily calories based on user metrics
+4. Calls HybridRecommendationSystem for food recommendations
+5. Distributes foods across meal slots (breakfast, snacks, lunch, dinner)
+6. Calculates macro targets if available
+7. Returns 7-day plan to frontend
+
+User Registration Data Flow:
+1. Frontend sends POST /api/register with profile data
+2. Backend validates and creates User record
+3. Calculates BMI from height and weight
+4. Saves to database (MySQL or SQLite)
+5. Creates session with user_id
+6. Returns user data to frontend
+7. Frontend stores in UserContext and localStorage
+
+24. FILE-BY-FILE EXPLANATION
+---------------------------
+
+See Section 6 for detailed explanation of all Python files.
+
+Frontend Files:
+
+main.jsx: React entry point. Sets up BrowserRouter, UserProvider, and renders App component.
+
+App.jsx: Main application component with routing configuration. Defines public routes (landing, login, onboarding) and protected routes (dashboard, meal-plan, exercise, profile, weight, goals, reports, settings). Implements ProtectedRoute component for authentication check.
+
+client.js: API client using axios. Configures baseURL and credentials. Provides centralized API methods for all backend endpoints. Includes response interceptor for error handling.
+
+UserContext.jsx: React context for user authentication state. Provides user state, loading state, and methods for register, login, logout, refreshUser. Persists user data in localStorage.
+
+Layout.jsx: Main layout component with sidebar navigation. Renders navigation items with icons using NavLink. Includes logout functionality. Wraps child components in main content area.
+
+Dashboard.jsx: Main dashboard page. Fetches dashboard data from API. Displays metrics cards, health overview, calories consumed, today's plans, weekly progress, weight history graph, quick tips, and progress ring.
+
+MealPlan.jsx: Meal plan display page. Fetches 7-day meal plan from API. Displays day tabs, meal cards for each meal type, macro targets, calorie progress, and health benefits note. Allows meal completion toggle and plan regeneration.
+
+25. CONFIGURATIONS
+----------------
+
+Backend Configuration:
+- Flask secret_key: 'your-secret-key-change-in-production' (app.py)
+- CORS origins: http://localhost:5173, http://127.0.0.1:5173, http://localhost:5174, http://127.0.0.1:5174, '*'
+- Database: MySQL with SQLite fallback
+  - MySQL: Configured via environment variables (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME)
+  - SQLite fallback: backend/users.db
+- Session: Flask session for authentication
+
+Frontend Configuration:
+- API URL: Configured via VITE_API_URL environment variable (defaults to empty string for relative URLs)
+- React Router: BrowserRouter for routing
+- Vite: Build tool with HMR for development
+
+Model Configuration:
+- NCF model path: models/ncf_model.keras
+- NCF metadata path: models/ncf_metadata.pkl
+- Q-table path: recommendation/q_table.pkl
+- Default food data path: datasets/cleaned_dataset.csv
+
+26. ENVIRONMENT SETUP
+---------------------
+
+Python Environment:
+1. Install Python 3.8 or higher
+2. Create virtual environment: python -m venv venv
+3. Activate virtual environment:
+   - Windows: venv\Scripts\activate
+   - Linux/Mac: source venv/bin/activate
+4. Install dependencies: pip install -r requirements.txt
+
+Node.js Environment:
+1. Install Node.js 18 or higher
+2. Navigate to frontend directory: cd frontend
+3. Install dependencies: npm install
+
+Database Setup:
+- Option 1: MySQL
+  - Install MySQL server
+  - Create database: nutrition_db
+  - Configure environment variables (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME)
+- Option 2: SQLite (automatic fallback)
+  - No setup required, automatically created
+
+27. HOW TO RUN
+--------------
+
+Start Backend:
+1. Activate Python virtual environment
+2. From project root, run: python run_backend.py
+3. Backend will start at http://localhost:5000
+4. Admin dashboard available at http://localhost:5000/admin
+
+Start Frontend:
+1. Navigate to frontend directory: cd frontend
+2. Run: npm run dev
+3. Frontend will start at http://localhost:5173
+
+Train Models:
+- Train NCF model: python ncf_models/train.py
+- Train Diabetes DNN: python ncf_models/diabetes_dnn.py
+- Train Kidney DNN: python ncf_models/kidney_dnn.py
+- Train Obesity DNN: python ncf_models/obesity_dnn.py
+
+Migrate Data to Database:
+- Run migration script: python database/migrate_data.py
+- Seed exercises: python database/seed.py
+
+Preprocess Datasets:
+- Run preprocessing pipeline: python datasets/dataset_engineering.py
+
+28. KNOWN LIMITATIONS
+--------------------
+
+1. NCF Model: Only works for users seen during training. Unknown users get empty collaborative scores.
+2. Q-Learning: Requires user feedback to improve recommendations. Cold start problem for new users.
+3. Database: MySQL connection may fail without proper configuration. Falls back to SQLite but with limited features.
+4. Frontend: No offline support. Requires active backend connection.
+5. Authentication: Simple email-based login without password verification. Not secure for production.
+6. Data: Synthetic training data for NCF may not reflect real user preferences.
+7. Exercise Database: Limited to predefined exercises for three diseases (diabetes, hypertension, obesity).
+8. Severity Classification: Requires specific medical markers. Falls back to default if not provided.
+9. Meal Plan: Limited to 7-day generation. No long-term planning.
+10. Real-time Updates: No WebSocket support for real-time updates.
+
+29. FUTURE IMPROVEMENTS
+-----------------------
+
+1. Enhanced Authentication: Implement proper password hashing, JWT tokens, and OAuth integration.
+2. Expanded Exercise Database: Add more diseases and exercise variations.
+3. Real NCF Training: Use real user interaction data instead of synthetic data.
+4. Mobile App: Develop React Native mobile application.
+5. Real-time Updates: Implement WebSocket for live progress tracking.
+6. Advanced ML Models: Add more sophisticated models like Transformer-based recommenders.
+7. Image Recognition: Add food image recognition for logging meals.
+8. Integration: Integrate with fitness trackers and health apps.
+9. Social Features: Add community features, sharing, and challenges.
+10. Multi-language Support: Add internationalization for multiple languages.
+11. Advanced Analytics: More detailed reports and insights.
+12. Recipe Integration: Add full recipes with cooking instructions.
+13. Grocery List: Generate shopping lists based on meal plans.
+14. Reminders: Add meal and exercise reminders.
+15. Doctor Portal: Add portal for healthcare providers to monitor patients.
+
+30. INTERVIEW QUESTIONS
+----------------------
+
+Technical Questions:
+1. How does the hybrid recommendation system combine different recommendation approaches?
+2. Explain the Q-learning algorithm used in this project.
+3. How does the NCF model work for collaborative filtering?
+4. What is the purpose of the severity classifier?
+5. How does the system handle cold start problems for new users?
+6. Explain the database schema and relationships.
+7. How does the frontend manage authentication state?
+8. What are the different types of neural networks used in this project?
+9. How does the meal plan generation algorithm work?
+10. Explain the data preprocessing pipeline.
+
+Scenario Questions:
+1. A user with diabetes has high HbA1c. How would the system adjust recommendations?
+2. The MySQL database goes down. How does the system handle this?
+3. A new user signs up. How does the system generate initial recommendations?
+4. How would you add support for a new disease type?
+5. The Q-learning model is not performing well. How would you improve it?
+
+Architecture Questions:
+1. Why did you choose Flask over other frameworks?
+2. Explain the lazy loading pattern used for recommenders.
+3. How does the system ensure data consistency between MySQL and SQLite?
+4. What are the trade-offs between rule-based and ML-based recommendations?
+5. How would you scale this system for millions of users?
+
+31. SIMPLE PROJECT EXPLANATION
+----------------------------
+
+This is a health recommendation system that helps people with chronic diseases like diabetes, hypertension, and kidney disease find the right foods and exercises. The system works like this:
+
+1. Users create an account by entering their health information (age, weight, disease type, etc.)
+2. The system calculates their daily calorie needs based on their goals
+3. For food recommendations, the system uses three methods combined:
+   - Rule-based: Checks if foods are good for their specific disease (e.g., low sugar for diabetes)
+   - Content-based: Suggests foods similar to what they liked before
+   - Collaborative: Learns from what similar users liked
+4. For exercise recommendations, the system suggests exercises based on their disease and how severe it is
+5. Users get a 7-day meal plan with breakfast, lunch, dinner, and snacks
+6. Users can mark meals and exercises as complete to track progress
+7. The system learns from user feedback to improve future recommendations
+
+The backend is built with Python/Flask and uses machine learning models. The frontend is built with React and provides a user-friendly interface to view recommendations, track progress, and manage health goals.
+
+32. ADDITIONAL NOTES
+------------------
+
+- The project uses a fallback mechanism for database (MySQL to SQLite) and data loading (database to CSV)
+- All recommendation systems are lazy-loaded to improve startup time
+- The system includes comprehensive logging for debugging
+- Schema validation ensures data quality throughout the pipeline
+- The frontend uses localStorage for user persistence but relies on server for authentication
+- The project includes Jupyter notebooks for exploratory data analysis
+- Model training scripts are standalone and can be run independently
+- The system is designed to be extensible - new diseases and recommendation methods can be added easily
+- All DNN models use similar architecture for consistency
+- The Q-table is persisted to disk to learn from user feedback over time
+- The project follows clean code principles with separation of concerns
+
+================================================================================
+                            END OF DOCUMENTATION
+================================================================================
